@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>街舞工作室管理系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f0f1a;color:#e0e0e0;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:24px 32px;border-bottom:2px solid #e94560}
+.header h1{font-size:28px;color:#e94560;letter-spacing:2px}
+.header p{color:#888;margin-top:4px;font-size:14px}
+.tabs{display:flex;background:#1a1a2e;padding:0 32px;border-bottom:1px solid #333}
+.tab{padding:14px 24px;cursor:pointer;color:#888;border-bottom:3px solid transparent;transition:all .2s;font-size:15px}
+.tab:hover{color:#e94560}
+.tab.active{color:#e94560;border-bottom-color:#e94560;font-weight:600}
+.content{padding:32px;max-width:1200px;margin:0 auto}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#1a1a2e;border:1px solid #2a2a4a;border-radius:12px;padding:24px;margin-bottom:24px}
+.card h2{color:#e94560;margin-bottom:16px;font-size:20px}
+.form-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:13px;color:#888}
+.field input,.field select{background:#0f0f1a;border:1px solid #2a2a4a;color:#e0e0e0;padding:8px 12px;border-radius:6px;font-size:14px;min-width:140px}
+.field input:focus,.field select:focus{outline:none;border-color:#e94560}
+.btn{padding:8px 20px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s}
+.btn-primary{background:#e94560;color:#fff}
+.btn-primary:hover{background:#c73652}
+.btn-success{background:#0f9b58;color:#fff}
+.btn-success:hover{background:#0d8a4e}
+.btn-warn{background:#f0ad4e;color:#000}
+.btn-warn:hover{background:#d99a3e}
+.btn-sm{padding:5px 12px;font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{background:#0f0f1a;color:#e94560;padding:10px 12px;text-align:left;font-size:13px;border-bottom:2px solid #2a2a4a}
+td{padding:10px 12px;border-bottom:1px solid #1f1f3a;font-size:14px}
+tr:hover{background:#1f1f3a}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.badge-level{background:#2a2a4a;color:#e94560}
+.badge-paid{background:#0f9b58;color:#fff}
+.badge-unpaid{background:#c73652;color:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:linear-gradient(135deg,#1a1a2e,#16213e);border:1px solid #2a2a4a;border-radius:12px;padding:20px;text-align:center}
+.stat-card .num{font-size:36px;font-weight:700;color:#e94560}
+.stat-card .label{font-size:14px;color:#888;margin-top:4px}
+.bar-chart{display:flex;align-items:end;gap:20px;height:200px;padding:20px 0}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.bar{width:100%;background:linear-gradient(180deg,#e94560,#c73652);border-radius:6px 6px 0 0;min-height:4px;transition:height .3s}
+.bar-label{font-size:12px;color:#888}
+.bar-val{font-size:13px;color:#e94560;font-weight:600}
+.toast{position:fixed;top:20px;right:20px;padding:14px 24px;border-radius:8px;color:#fff;font-size:14px;z-index:9999;animation:slideIn .3s}
+.toast-ok{background:#0f9b58}
+.toast-err{background:#c73652}
+@keyframes slideIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+select option{background:#1a1a2e;color:#e0e0e0}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>街舞工作室管理系统</h1>
+  <p>学员档案 · 等级晋升 · 展演报名 · 数据统计</p>
+</div>
+<div class="tabs">
+  <div class="tab active" data-tab="students">学员档案</div>
+  <div class="tab" data-tab="promote">等级晋升</div>
+  <div class="tab" data-tab="performances">展演管理</div>
+  <div class="tab" data-tab="stats">数据统计</div>
+</div>
+<div class="content">
+  <!-- 学员档案 -->
+  <div class="panel active" id="panel-students">
+    <div class="card">
+      <h2>新增学员</h2>
+      <div class="form-row">
+        <div class="field"><label>昵称</label><input id="s-nick" placeholder="学员昵称"></div>
+        <div class="field"><label>手机</label><input id="s-phone" placeholder="手机号"></div>
+        <div class="field"><label>舞种</label><select id="s-dance">
+          <option value="Breaking">Breaking</option><option value="Popping">Popping</option>
+          <option value="Locking">Locking</option><option value="Hip-hop">Hip-hop</option>
+          <option value="Jazz">Jazz</option><option value="其他">其他</option>
+        </select></div>
+        <div class="field"><label>等级</label><select id="s-level">
+          <option value="入门">入门</option><option value="初级">初级</option>
+          <option value="中级">中级</option><option value="高级">高级</option>
+        </select></div>
+        <button class="btn btn-primary" onclick="addStudent()">添加学员</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>学员列表</h2>
+      <table><thead><tr><th>ID</th><th>昵称</th><th>手机</th><th>舞种</th><th>等级</th><th>创建时间</th></tr></thead><tbody id="stu-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- 等级晋升 -->
+  <div class="panel" id="panel-promote">
+    <div class="card">
+      <h2>等级晋升</h2>
+      <div class="form-row">
+        <div class="field"><label>学员</label><select id="p-stu"></select></div>
+        <div class="field"><label>晋升到</label><select id="p-level">
+          <option value="入门">入门</option><option value="初级">初级</option>
+          <option value="中级">中级</option><option value="高级">高级</option>
+        </select></div>
+        <button class="btn btn-primary" onclick="promoteStudent()">确认晋升</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>晋升记录</h2>
+      <table><thead><tr><th>ID</th><th>学员</th><th>原等级</th><th>新等级</th><th>晋升时间</th></tr></thead><tbody id="promo-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- 展演管理 -->
+  <div class="panel" id="panel-performances">
+    <div class="card">
+      <h2>创建展演</h2>
+      <div class="form-row">
+        <div class="field"><label>名称</label><input id="pf-name" placeholder="展演名称"></div>
+        <div class="field"><label>日期</label><input type="date" id="pf-date"></div>
+        <div class="field"><label>最大人数</label><input type="number" id="pf-max" min="1" value="20"></div>
+        <button class="btn btn-primary" onclick="addPerformance()">创建展演</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>展演列表</h2>
+      <table><thead><tr><th>ID</th><th>名称</th><th>日期</th><th>最大人数</th><th>已报名</th><th>操作</th></tr></thead><tbody id="pf-tbody"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>报名 & 缴费</h2>
+      <div class="form-row">
+        <div class="field"><label>展演</label><select id="reg-pf"></select></div>
+        <div class="field"><label>学员</label><select id="reg-stu"></select></div>
+        <button class="btn btn-primary" onclick="registerPerf()">报名</button>
+        <button class="btn btn-success" onclick="markPaid()">标记缴费</button>
+      </div>
+      <div id="reg-detail" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <!-- 数据统计 -->
+  <div class="panel" id="panel-stats">
+    <div class="stats-grid" id="stats-cards"></div>
+    <div class="card">
+      <h2>舞种学员分布</h2>
+      <div class="bar-chart" id="style-chart"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let students = [], performances = [];
+
+function toast(msg, ok) {
+  const d = document.createElement('div');
+  d.className = 'toast ' + (ok ? 'toast-ok' : 'toast-err');
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2500);
+}
+
+async function api(path, opts) {
+  const r = await fetch(API + path, opts);
+  return r.json();
+}
+
+// --- Tabs ---
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+    if (t.dataset.tab === 'promote') loadPromote();
+    if (t.dataset.tab === 'performances') loadPerformances();
+    if (t.dataset.tab === 'stats') loadStats();
+  };
+});
+
+// --- Students ---
+async function loadStudents() {
+  students = await api('/api/students');
+  const tb = document.getElementById('stu-tbody');
+  tb.innerHTML = students.map(s => `<tr>
+    <td>${s.id}</td><td>${s.nickname}</td><td>${s.phone}</td>
+    <td>${s.dance_type}</td><td><span class="badge badge-level">${s.level}</span></td>
+    <td>${s.created_at}</td></tr>`).join('');
+}
+
+async function addStudent() {
+  const nick = document.getElementById('s-nick').value.trim();
+  const phone = document.getElementById('s-phone').value.trim();
+  const dance = document.getElementById('s-dance').value;
+  const level = document.getElementById('s-level').value;
+  if (!nick || !phone) return toast('请填写昵称和手机', false);
+  const r = await api('/api/students', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({nickname:nick, phone, dance_type:dance, level})
+  });
+  if (r.error) return toast(r.error, false);
+  toast('学员添加成功', true);
+  document.getElementById('s-nick').value = '';
+  document.getElementById('s-phone').value = '';
+  loadStudents();
+}
+
+// --- Promote ---
+async function loadPromote() {
+  await loadStudents();
+  const sel = document.getElementById('p-stu');
+  sel.innerHTML = students.map(s => `<option value="${s.id}">${s.nickname} (${s.level})</option>`).join('');
+  const promos = await api('/api/promotions');
+  const tb = document.getElementById('promo-tbody');
+  tb.innerHTML = promos.map(p => `<tr>
+    <td>${p.id}</td><td>${p.nickname}</td>
+    <td><span class="badge badge-level">${p.old_level}</span></td>
+    <td><span class="badge badge-level">${p.new_level}</span></td>
+    <td>${p.promoted_at}</td></tr>`).join('');
+}
+
+async function promoteStudent() {
+  const sid = +document.getElementById('p-stu').value;
+  const nl = document.getElementById('p-level').value;
+  const r = await api('/api/promote', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({student_id: sid, new_level: nl})
+  });
+  if (r.error) return toast(r.error, false);
+  toast('晋升成功', true);
+  loadPromote();
+}
+
+// --- Performances ---
+async function loadPerformances() {
+  await loadStudents();
+  performances = await api('/api/performances');
+  const tb = document.getElementById('pf-tbody');
+  tb.innerHTML = performances.map(p => `<tr>
+    <td>${p.id}</td><td>${p.name}</td><td>${p.date}</td>
+    <td>${p.max_participants}</td><td>${p.reg_count}/${p.max_participants}</td>
+    <td><button class="btn btn-sm btn-warn" onclick="showRegistrations(${p.id})">查看报名</button></td></tr>`).join('');
+  const psel = document.getElementById('reg-pf');
+  psel.innerHTML = performances.map(p => `<option value="${p.id}">${p.name} (${p.reg_count}/${p.max_participants})</option>`).join('');
+  const ssel = document.getElementById('reg-stu');
+  ssel.innerHTML = students.map(s => `<option value="${s.id}">${s.nickname} (${s.dance_type} - ${s.level})</option>`).join('');
+}
+
+async function addPerformance() {
+  const name = document.getElementById('pf-name').value.trim();
+  const date = document.getElementById('pf-date').value;
+  const max = +document.getElementById('pf-max').value;
+  if (!name || !date) return toast('请填写名称和日期', false);
+  const r = await api('/api/performances', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name, date, max_participants: max})
+  });
+  if (r.error) return toast(r.error, false);
+  toast('展演创建成功', true);
+  document.getElementById('pf-name').value = '';
+  loadPerformances();
+}
+
+async function registerPerf() {
+  const pfid = +document.getElementById('reg-pf').value;
+  const stid = +document.getElementById('reg-stu').value;
+  const r = await api('/api/register', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({performance_id: pfid, student_id: stid})
+  });
+  if (r.error) return toast(r.error, false);
+  toast('报名成功', true);
+  loadPerformances();
+  showRegistrations(pfid);
+}
+
+async function markPaid() {
+  const pfid = +document.getElementById('reg-pf').value;
+  const stid = +document.getElementById('reg-stu').value;
+  const r = await api('/api/pay', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({performance_id: pfid, student_id: stid})
+  });
+  if (r.error) return toast(r.error, false);
+  toast('缴费标记成功', true);
+  showRegistrations(pfid);
+}
+
+async function showRegistrations(pfid) {
+  const regs = await api('/api/registrations?performance_id=' + pfid);
+  const div = document.getElementById('reg-detail');
+  if (!regs.length) { div.innerHTML = '<p style="color:#888">暂无报名记录</p>'; return; }
+  div.innerHTML = '<table><thead><tr><th>学员</th><th>展演</th><th>缴费状态</th><th>报名时间</th></tr></thead><tbody>' +
+    regs.map(r => `<tr><td>${r.nickname}</td><td>${r.perfname}</td>
+      <td><span class="badge ${r.paid?'badge-paid':'badge-unpaid'}">${r.paid?'已缴':'未缴'}</span></td>
+      <td>${r.registered_at}</td></tr>`).join('') + '</tbody></table>';
+}
+
+// --- Stats ---
+async function loadStats() {
+  const r = await api('/api/stats');
+  const ms = r.monthly;
+  const sd = r.style_dist;
+  const sc = document.getElementById('stats-cards');
+  sc.innerHTML = `
+    <div class="stat-card"><div class="num">${ms.performance_count}</div><div class="label">本月展演场次</div></div>
+    <div class="stat-card"><div class="num">${ms.total_participants}</div><div class="label">本月总参与人次</div></div>
+    <div class="stat-card"><div class="num">${students.length||await api('/api/students').then(s=>s.length)}</div><div class="label">学员总数</div></div>`;
+  const chart = document.getElementById('style-chart');
+  const maxC = Math.max(...sd.map(d=>d.count), 1);
+  chart.innerHTML = sd.map(d => {
+    const h = Math.round((d.count / maxC) * 160);
+    return `<div class="bar-col"><div class="bar-val">${d.count}</div><div class="bar" style="height:${h}px"></div><div class="bar-label">${d.dance_type}</div></div>`;
+  }).join('');
+}
+
+// --- Init ---
+loadStudents();
+</script>
+</body>
+</html>
